@@ -1,0 +1,45 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: hazelcast-config
+data:
+  members: "hazelcast-0.hazelcast:5701,hazelcast-1.hazelcast:5701,hazelcast-2.hazelcast:5701"
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: rabbitmq-config
+data:
+  url: "amqp://guest:guest@rabbitmq:5672/"
+  queue: "transactions"
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: postgres-config
+data:
+  url: "postgresql://lab5:lab5@postgres:5432/lab5"
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: hazelcast-xml
+data:
+  hazelcast.xml: |
+    <hazelcast xmlns="http://www.hazelcast.com/schema/config"
+               xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+               xsi:schemaLocation="http://www.hazelcast.com/schema/config
+               https://hazelcast.com/schema/config/hazelcast-config-5.4.xsd">
+      <cluster-name>lab5</cluster-name>
+      <network>
+        <port auto-increment="false">5701</port>
+        <join>
+          <multicast enabled="false"/>
+          <tcp-ip enabled="true">
+            <member>hazelcast-0.hazelcast:5701</member>
+            <member>hazelcast-1.hazelcast:5701</member>
+            <member>hazelcast-2.hazelcast:5701</member>
+          </tcp-ip>
+        </join>
+      </network>
+    </hazelcast>

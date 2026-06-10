@@ -1,0 +1,41 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: hazelcast
+spec:
+  clusterIP: None
+  selector:
+    app: hazelcast
+  ports:
+    - port: 5701
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: hazelcast
+spec:
+  serviceName: hazelcast
+  replicas: 3
+  selector:
+    matchLabels:
+      app: hazelcast
+  template:
+    metadata:
+      labels:
+        app: hazelcast
+    spec:
+      containers:
+        - name: hazelcast
+          image: hazelcast/hazelcast:5.4.0
+          ports:
+            - containerPort: 5701
+          env:
+            - name: JAVA_OPTS
+              value: "-Dhazelcast.config=/opt/hazelcast/config/hazelcast.xml"
+          volumeMounts:
+            - name: hazelcast-xml
+              mountPath: /opt/hazelcast/config
+      volumes:
+        - name: hazelcast-xml
+          configMap:
+            name: hazelcast-xml
