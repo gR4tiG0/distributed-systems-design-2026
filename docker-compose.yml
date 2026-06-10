@@ -1,0 +1,103 @@
+services:
+
+  hazelcast-1:
+    image: hazelcast/hazelcast:5.4.0
+    environment:
+      - JAVA_OPTS=-Dhazelcast.config=/opt/hazelcast/config/hazelcast.xml -Dhazelcast.network.port=5701
+    ports:
+      - "5701:5701"
+    volumes:
+      - ./hazelcast.xml:/opt/hazelcast/config/hazelcast.xml
+
+  hazelcast-2:
+    image: hazelcast/hazelcast:5.4.0
+    environment:
+      - JAVA_OPTS=-Dhazelcast.config=/opt/hazelcast/config/hazelcast.xml -Dhazelcast.network.port=5702
+    ports:
+      - "5702:5702"
+    volumes:
+      - ./hazelcast.xml:/opt/hazelcast/config/hazelcast.xml
+
+  hazelcast-3:
+    image: hazelcast/hazelcast:5.4.0
+    environment:
+      - JAVA_OPTS=-Dhazelcast.config=/opt/hazelcast/config/hazelcast.xml -Dhazelcast.network.port=5703
+    ports:
+      - "5703:5703"
+    volumes:
+      - ./hazelcast.xml:/opt/hazelcast/config/hazelcast.xml
+
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: lab4
+      POSTGRES_PASSWORD: lab4
+      POSTGRES_DB: lab4
+    ports:
+      - "5432:5432"
+
+  config-server:
+    build: ./config_server
+    ports:
+      - "8080:8080"
+
+  logging-service-1:
+    build: ./logging_svc
+    environment:
+      - INSTANCE_ID=1
+      - CONFIG_SERVER_URL=http://config-server:8080
+      - MY_ADDRESS=http://logging-service-1:8001
+    depends_on:
+      - hazelcast-1
+      - hazelcast-2
+      - hazelcast-3
+      - config-server
+
+  logging-service-2:
+    build: ./logging_svc
+    environment:
+      - INSTANCE_ID=2
+      - CONFIG_SERVER_URL=http://config-server:8080
+      - MY_ADDRESS=http://logging-service-2:8001
+    depends_on:
+      - hazelcast-1
+      - hazelcast-2
+      - hazelcast-3
+      - config-server
+
+  logging-service-3:
+    build: ./logging_svc
+    environment:
+      - INSTANCE_ID=3
+      - CONFIG_SERVER_URL=http://config-server:8080
+      - MY_ADDRESS=http://logging-service-3:8001
+    depends_on:
+      - hazelcast-1
+      - hazelcast-2
+      - hazelcast-3
+      - config-server
+
+  counter-service:
+    build: ./counter
+    environment:
+      - DB_URL=postgresql://lab4:lab4@postgres:5432/lab4
+      - CONFIG_SERVER_URL=http://config-server:8080
+      - MY_ADDRESS=http://counter-service:8002
+    depends_on:
+      - postgres
+      - hazelcast-1
+      - hazelcast-2
+      - hazelcast-3
+      - config-server
+
+  facade-service:
+    build: ./facade
+    ports:
+      - "8000:8000"
+    environment:
+      - CONFIG_SERVER_URL=http://config-server:8080
+    depends_on:
+      - config-server
+      - hazelcast-1
+      - hazelcast-2
+      - hazelcast-3

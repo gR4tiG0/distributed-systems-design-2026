@@ -1,0 +1,19 @@
+<hazelcast xmlns="http://www.hazelcast.com/schema/config"
+           xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+           xsi:schemaLocation="http://www.hazelcast.com/schema/config
+           https://hazelcast.com/schema/config/hazelcast-config-5.4.xsd">
+
+    <cluster-name>lab4</cluster-name>
+
+    <network>
+        <join>
+            <multicast enabled="false"/>
+            <tcp-ip enabled="true">
+                <member>hazelcast-1:5701</member>
+                <member>hazelcast-2:5702</member>
+                <member>hazelcast-3:5703</member>
+            </tcp-ip>
+        </join>
+    </network>
+
+</hazelcast>
